@@ -1,0 +1,299 @@
+{
+  "name": "lưu chi phí",
+  "nodes": [
+    {
+      "parameters": {
+        "toolDescription": "Gọi tool khi cần lưu chi phí mới",
+        "method": "POST",
+        "url": "https://quanlynhatro-nine.vercel.app/api/external/operating-expenses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "n8n_2977db18777159e8161384729cfd1cbb"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "building_id",
+              "value": "={{ $('Start').item.json.building_id }}"
+            },
+            {
+              "name": "expense_date",
+              "value": "={{ $now.setZone('Asia/Ho_Chi_Minh').toFormat('yyyy/MM/dd') }}"
+            },
+            {
+              "name": "category",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters2_Value', `category`, 'string') }}"
+            },
+            {
+              "name": "amount",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters3_Value', `amount`, 'string') }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters4_Value', `Là original_message`, 'string') }}"
+            },
+            {
+              "name": "vendor_name"
+            },
+            {
+              "name": "paid_by"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        1680,
+        48
+      ],
+      "id": "f988f24b-b2ff-42a7-a614-5d5faf71ec1e",
+      "name": "save_expenses"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "building_id"
+            },
+            {
+              "name": "expense_date"
+            },
+            {
+              "name": "category"
+            },
+            {
+              "name": "amount",
+              "type": "number"
+            },
+            {
+              "name": "description"
+            },
+            {
+              "name": "vendor_name"
+            },
+            {
+              "name": "paid_by"
+            },
+            {
+              "name": "building_name"
+            }
+          ]
+        }
+      },
+      "id": "7e83b53f-4596-4838-b9a2-77ce1c2c825c",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        1328,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://quanlynhatro-nine.vercel.app/api/external/operating-expenses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "n8n_2977db18777159e8161384729cfd1cbb"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "building_id",
+              "value": "={{ $json.building_id }}"
+            },
+            {
+              "name": "expense_date",
+              "value": "={{ $json.expense_date }}"
+            },
+            {
+              "name": "category",
+              "value": "={{ $json.category }}"
+            },
+            {
+              "name": "amount",
+              "value": "={{ $json.amount }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "name": "vendor_name",
+              "value": "={{ $json.vendor_name }}"
+            },
+            {
+              "name": "paid_by",
+              "value": "={{ $json.paid_by }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1536,
+        240
+      ],
+      "id": "e76de7ac-9035-49f1-8183-0fdf0de24566",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1-iVhdFu0k7Avi-38UUEKIE9hOuaq-iOboWUbuHzQkHk",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Chi phí",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-iVhdFu0k7Avi-38UUEKIE9hOuaq-iOboWUbuHzQkHk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ngày chi": "={{ $('Start').item.json.expense_date }}",
+            "Nhà": "={{ $('Start').item.json.building_name }}",
+            "Số tiền": "={{ $('Start').item.json.amount }}",
+            "Mô tả": "={{ $('Start').item.json.description }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ngày chi",
+              "displayName": "Ngày chi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nhà",
+              "displayName": "Nhà",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Số tiền",
+              "displayName": "Số tiền",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mô tả",
+              "displayName": "Mô tả",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1744,
+        240
+      ],
+      "id": "78be78f6-5e29-4b6d-8b9a-3b29b3e8713b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KALj0zffWkrUdfTQ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Start": [
+      {
+        "json": {
+          "building_id": "e5fbecca-cab4-49cd-bc80-09f2c5ca8bf8",
+          "expense_date": "2026/05/05",
+          "category": "repair",
+          "amount": 150000,
+          "description": "Tiền sửa cửa (test) — Tòa nhà: 666/68 đường 3/2 — Building ID: e5fbecca-cab4-49cd-bc80-09f2c5ca8bf8 — Zalo Group ID: 8899654510114438216 — expense_date: 2026-05-05",
+          "vendor_name": null,
+          "paid_by": null,
+          "building_name": "666/68 đường 3/2"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8e9ab7b0-498b-42d1-9695-43bbfc6720a5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d837ff7fb48d473f59109ad743db372e41a568fdb5f62ffa20bb4515a83a407"
+  },
+  "id": "Mco6UIwBYBdDTBHH",
+  "tags": []
+}

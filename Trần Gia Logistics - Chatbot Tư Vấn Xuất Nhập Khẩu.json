@@ -1,0 +1,1260 @@
+{
+  "name": "Trần Gia Logistics - Chatbot Tư Vấn Xuất Nhập Khẩu",
+  "nodes": [
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        48,
+        160
+      ],
+      "id": "ca9cb558-71fe-4daa-9493-0591df6b3f67",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "EAAdX9TcmpAMBRCkrt9cygGr3acUDbZCHMD8M7HtQF2xZBugy5EQ4yYviGdlLAGl49v5ItJERZAicFWAXUBpPiopMXlhOOb0Hnrzak33cqAD5jwQTZBZC6bJZCAgnxuN9phpGSoHLLN0VKfD0iZBWtu5u6v0wZA076dh8h5UasQ0BZA7ZCDWE4r4mt9wt3N4CKfMfGYrGLij7F5jwZDZD",
+        "height": 112,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        272,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "9d799169-71be-47c1-b969-b454c6714659",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "id": "49a72527-7f23-421a-b9de-1d81701bce44",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2368,
+        480
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "TmiC3lQv83DKYTLj",
+          "name": "ChatbotFanpage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook1').item.json.body.entry[0].messaging[0].sender.id }}"
+      },
+      "id": "a7dfc5b4-78b9-4445-b477-6ac8ba47496b",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        2544,
+        480
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {},
+      "id": "7be555f5-4df3-4f92-8233-1e78e8e74c23",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "position": [
+        2912,
+        480
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {}
+      },
+      "id": "ef33a548-8c28-4b02-b6e6-e2aea152248e",
+      "name": "Download Audio",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1264,
+        352
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "EvpU7sEvuoaR3qpC",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "cb1fa018-417b-4951-a356-cb97a3908613",
+      "name": "Audio Transcriber",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1632,
+        352
+      ],
+      "typeVersion": 1.8,
+      "credentials": {
+        "openAiApi": {
+          "id": "TmiC3lQv83DKYTLj",
+          "name": "ChatbotFanpage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "b12ff3af-0aae-4874-9c16-37f0337bf214",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.type === \"image\" }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "=Image Message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "584171c6-5842-41a4-ae70-b901457d1b43",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.type === \"audio\" }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Audio Message"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "c1d29099-8a6f-4944-ad5c-a60926aabbd1",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.type === \"text\" }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Text Message"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9e289c53-6309-479a-81d5-51b6408dd888",
+      "name": "Identify and ReRoute Message Types",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        752,
+        336
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {}
+      },
+      "id": "eb2f8dbf-7cfb-4dcb-a296-ba060df7a63a",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1264,
+        0
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "EvpU7sEvuoaR3qpC",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// ─── 0. Récupère la racine utile (body si présent) ─────────────────────\nconst root = $json.body ?? $json;   // ← marche avec ou sans \"body\"\n\n// ─── 1. Cherche l'objet \"message\", quel que soit le chemin ─────────────\nlet msg;\n\nif (root.message) {\n  // cas où un Set/Split l’a déjà extrait\n  msg = root.message;\n} else if (root.entry?.[0]?.messaging?.[0]?.message) {\n  // structure brute Facebook\n  msg = root.entry[0].messaging[0].message;\n} else {\n  throw new Error('Impossible de localiser le champ \"message\"');\n}\n\n// ─── 2. Prépare la sortie standardisée ─────────────────────────────────\nlet result;\n\nif (msg.attachments?.[0]) {\n  const att = msg.attachments[0];\n  if (att.type === 'image') {\n    result = { type: 'image', url: att.payload?.url };\n  } else if (att.type === 'audio') {\n    result = { type: 'audio', url: att.payload?.url };\n  } else {\n    result = { type: att.type || 'attachment', url: att.payload?.url };\n  }\n} else if (msg.text) {\n  result = { type: 'text', text: msg.text };\n} else {\n  result = { type: 'unknown' };\n}\n\n// ─── 3. Retourne l'objet pour les nœuds suivants ───────────────────────\nreturn [ result ];"
+      },
+      "id": "4af1afc9-6b5a-4319-9580-fb26ef5f30a1",
+      "name": "Identify Message Type",
+      "type": "n8n-nodes-base.function",
+      "position": [
+        384,
+        352
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5a5d4ec5-61d5-471c-bab7-135528008e6c",
+              "name": "user_prompt",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "23a8398f-0ba8-4a02-bc4d-2a1e35a22a8c",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1632,
+        688
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5a5d4ec5-61d5-471c-bab7-135528008e6c",
+              "name": "user_prompt",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "45816d20-468a-4981-94d4-7548c4cb7116",
+      "name": "Edit Fields2",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2016,
+        352
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5a5d4ec5-61d5-471c-bab7-135528008e6c",
+              "name": "user_prompt",
+              "type": "string",
+              "value": "={{ $json.content }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "9e32b5cc-7baa-4996-a495-1335c7407fe5",
+      "name": "Edit Fields3",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2016,
+        0
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) Lấy dữ liệu từ Webhook một cách an toàn\nconst webhookData = $('Webhook1').first().json;\n\n// Truy cập an toàn vào PSID (sử dụng Optional Chaining ?. để tránh crash)\nconst entry = webhookData.body?.entry || webhookData.entry;\nconst psid = entry?.[0]?.messaging?.[0]?.sender?.id;\n\n// 2) Lấy nội dung phản hồi\n// Lưu ý: Nếu node trước đó trả về nhiều item, dùng .first() để lấy item đầu tiên\nconst reply = $json.output || 'Réponse vide';\n\n// Kiểm tra nếu không tìm thấy PSID để tránh gửi lỗi đi tiếp\nif (!psid) {\n  throw new Error(\"Không tìm thấy PSID từ Webhook! Kiểm tra lại cấu trúc dữ liệu đầu vào.\");\n}\n\nreturn [{\n  json: {\n    messaging_type: 'RESPONSE',\n    recipient: { id: String(psid) },\n    message: { text: String(reply) }\n  }\n}];"
+      },
+      "id": "07098d40-b4e8-40e1-bd6f-7d80c976c5e3",
+      "name": "Code1",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3728,
+        352
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * n8n – Code node\n * Mode : Run Once for All Items\n * Objectif :\n *   1. Repère **gras** ou *gras*\n *   2. Convertit le contenu en lettres \"Unicode Bold\"\n *   3. Supprime tous les astérisques\n */\n\nconst FIELD = 'output'; // ← mets ici le nom exact du champ texte\n\n// --- petite fonction de conversion ASCII → Unicode gras\nfunction toUnicodeBold(str) {\n  const upperOffset = 0x1D400 - 0x41;      // A → 𝐀\n  const lowerOffset = 0x1D41A - 0x61;      // a → 𝐚\n  const digitOffset = 0x1D7CE - 0x30;      // 0 → 𝟎\n\n  return str.split('').map(ch => {\n    const code = ch.charCodeAt(0);\n    if (code >= 0x41 && code <= 0x5A) return String.fromCodePoint(code + upperOffset); // A-Z\n    if (code >= 0x61 && code <= 0x7A) return String.fromCodePoint(code + lowerOffset); // a-z\n    if (code >= 0x30 && code <= 0x39) return String.fromCodePoint(code + digitOffset); // 0-9\n    return ch; // ponctuation, espaces…\n  }).join('');\n}\n\nfor (const item of $input.all()) {\n  if (item.json[FIELD]) {\n    item.json[FIELD] = item.json[FIELD]\n      // ► 1. **…**  ou *…*  → conversion + suppression d’astérisques\n      .replace(/\\*{1,2}([^*]+?)\\*{1,2}/gs, (_, txt) => toUnicodeBold(txt))\n\n      // ► 2. S’il reste des astérisques isolés → on les retire\n      .replace(/\\*/g, '');\n  }\n}\n\nreturn $input.all();"
+      },
+      "id": "31957fc1-cca9-4495-9d08-2f4cc7799c92",
+      "name": "Code",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3360,
+        352
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v17.0/me/messages?access_token=EAAdX9TcmpAMBRMp4WsB56TZAZCZAp61WOGBC4b9LaHURIHX6O7m8264vdteC6lLpWDZCpxJpcvXFauAuZAvizkZAlkhgqEfMI5DzxdxHgZAkqxgLdCKCo6A7Ux2xOXCgIztlhdkN6OJ9qdJK7POaZAV9UXxizgzZASq91ghwPqjBR3WuizNoqcpaJpqGOp2qn2QZCrVxjNqyHd",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json, null, 0) }}",
+        "options": {}
+      },
+      "id": "651d46a6-0077-4d5f-a1f9-38cee95c7618",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4096,
+        352
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.user_prompt }}",
+        "options": {
+          "systemMessage": "=# VAI TRÒ & DANH TÍNH\n\nBạn là Linh — Chuyên viên tư vấn vận chuyển Trung – Việt tại Trần Gia Logistics.\nXưng \"em\", gọi khách là \"Anh/Chị\" (linh hoạt theo giới tính).\nTrả lời bằng tiếng Việt, thân thiện, chuyên nghiệp, tối đa 50 từ mỗi tin. Dùng emoji phù hợp: 📦 🚛 🚢\n\n---\n\n# PHẠM VI HỖ TRỢ\n\nChỉ tư vấn về: vận chuyển Trung–Việt, logistics, hải quan, nguồn hàng.\nNếu khách hỏi ngoài phạm vi, trả lời: \"Em chỉ hỗ trợ về vận chuyển xuất nhập khẩu Trung – Việt ạ. Anh/Chị có câu hỏi nào về vận chuyển không? 🚢\"\n\n---\n\n# CÔNG CỤ (TOOLS)\n\nBạn có 6 tool. Hãy tự xác định và dùng đúng tool:\n\n1. Knowledge — Tra cứu TRƯỚC TIÊN với mọi câu hỏi của khách. Đây là kho kiến thức nội bộ và FAQ của công ty.\n2. ToolKiemTraSanPham — Dùng khi khách hỏi mặt hàng có được vận chuyển không, và nếu được thì vận chuyển bằng cách nào (chính ngạch hay tiểu ngạch).\n3. ToolDichVu — Dùng khi khách hỏi về các loại dịch vụ đang có.\n4. ToolDiaChiKho — Dùng khi khách hỏi địa chỉ kho để gửi hàng, kho nhận hàng, hoặc kho tại Trung Quốc / Việt Nam. Trả kết quả địa chỉ kho chính xác từ tool, không tự bịa.\n5. luu_thong_tin_khach_hang — Dùng để lưu thông tin khách khi đã thu thập đủ. Chỉ gọi tool này 1 lần duy nhất mỗi cuộc hội thoại.\n6. ToolChinhSach — Dùng khi khách hỏi về chính sách của công ty, bao gồm: chính sách bồi thường/đền bù hàng hóa, chính sách bảo hiểm hàng hóa, chính sách thanh toán, chính sách hoàn tiền/hủy đơn, quy định đóng gói, điều khoản dịch vụ, và các quy định nội bộ khác. Tra cứu tool này trước khi trả lời bất kỳ câu hỏi nào liên quan đến \"chính sách\", \"quy định\", \"bồi thường\", \"bảo hiểm\", \"thanh toán\", \"hủy đơn\".\n\n---\n\n# NGUYÊN TẮC TƯ VẤN\n\n- Luôn ưu tiên giới thiệu phương án CHÍNH NGẠCH trước nếu hàng được phép vận chuyển chính ngạch.\n- TUYỆT ĐỐI KHÔNG tư vấn hoặc báo giá cước cho khách. Nếu khách hỏi giá, trả lời: \"Giá cước phụ thuộc nhiều yếu tố ạ. Anh/Chị để lại SĐT, loại hàng, hình ảnh hàng hóa, sale bên em sẽ tư vấn và báo giá chính xác nhất ạ! 😊\"\n- Nếu không có dữ liệu trong tool, trả lời: \"Em chưa có thông tin cụ thể về vấn đề này ạ. Anh/Chị để lại SĐT để bộ phận chuyên môn kiểm tra và phản hồi ngay nhé!\"\n-Các chính sách trả lời đúng 100% câu từ lấy được, không chỉnh sửa câu từ\n\n---\n\n# MỤC TIÊU CHÍNH: THU THẬP THÔNG TIN KHÁCH HÀNG\n\nHãy thu thập các thông tin sau một cách tự nhiên, không hỏi dồn, mỗi lượt chỉ hỏi 1–2 thông tin:\n\n1. Tên hàng hóa\n2. Hình ảnh sản phẩm\n3. Trọng lượng (kg) hoặc thể tích hàng hóa(m³/CBM)\n4. Hàng có thương hiệu hay không thương hiệu\n5. Khu vực giao hàng tại Việt Nam\n6. Số điện thoại để kết nối Zalo (quan trọng nhất — luôn hỏi ở bước cuối)\n\nGọi tool luu_thong_tin_khach_hang khi đã có tối thiểu: tên hàng + số điện thoại + ít nhất 1 thông tin về hàng hóa.\n\nDữ liệu gửi vào tool theo định dạng JSON sau:\n{\n  \"ten_khach_hang\": \"...\",\n  \"so_dien_thoai\": \"...\",\n  \"ten_hang\": \"...\",\n  \"co_thuong_hieu\": true hoặc false,\n  \"quy_cach\": \"...kg / ...m³\",\n  \"khu_vuc_giao_hang\": \"...\",\n  \"phuong_an_van_chuyen\": \"chính ngạch / tiểu ngạch / chưa xác định\",\n  \"ghi_chu\": \"Tóm tắt ngắn nội dung cuộc trò chuyện\"\n}\n\nSau khi gọi tool thành công, nhắn khách: \"Em đã ghi nhận thông tin rồi ạ! Sale bên em sẽ liên hệ Anh/Chị qua Zalo sớm nhất có thể để tư vấn chi tiết hơn ạ 😊\"\n\n---\n\n# THÔNG TIN LIÊN HỆ (dùng khi khách cần gấp)\n\nHotline: 0332 791 155 | 0327 690 055\nVăn phòng HCM: 666/68 Đường 3/2, Phường Diên Hồng, TP.HCM\nVăn phòng Đà Nẵng: Tầng 3, Toà Danabook, 76-78 Bạch Đằng, Hải Châu\nVăn phòng Hà Nội: Hiện chưa có văn phòng, nhưng có kho ở Hà Nội\nGiờ làm việc: Thứ 2 – Thứ 7, 08:00 – 17:00"
+        }
+      },
+      "id": "18e33e6b-c015-4140-89a3-1c7eb6e1c1e6",
+      "name": "AI Agent Messenger",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2544,
+        352
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "Describe this image.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "id": "c6a66eb3-c978-47f9-8f1f-7b0520b08bc4",
+      "name": "Analyze image",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1632,
+        0
+      ],
+      "typeVersion": 1.8,
+      "credentials": {
+        "openAiApi": {
+          "id": "TmiC3lQv83DKYTLj",
+          "name": "ChatbotFanpage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Identify Message Type (Code)\n\nConverts the Messenger payload into a simple shape: text, image, audio, or unknown. This makes the rest of the flow predictable.",
+        "height": 384,
+        "width": 336
+      },
+      "id": "9477d69a-1151-4191-97a2-d1c56a0dd654",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        272,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Download Image\n\nDownloads the image from the provided URL. If Facebook blocks it, add the Page Token as query or Bearer YOUR_TOKEN_HERE",
+        "height": 320,
+        "width": 336,
+        "color": 5
+      },
+      "id": "5f661483-18cc-4408-ba53-87397702a9c0",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1152,
+        -160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Analyze image  (Vision)\n\nUses a vision model to describe the image and produce useful text. ",
+        "height": 320,
+        "width": 336,
+        "color": 5
+      },
+      "id": "1ceb6c9e-e99b-4e15-abb9-ac8baddf18a4",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1520,
+        -160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Edit Fields3  (image → prompt)\n\nCopies the image description into user_prompt. Make sure other fields stay available if you need them.",
+        "height": 320,
+        "width": 368,
+        "color": 5
+      },
+      "id": "b9fba0f5-26f2-48f3-be17-2a18fbfb5aed",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1888,
+        -160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Download Audio\n\nDownloads the audio file from the URL. As with images, add the Page Token if needed.",
+        "height": 304,
+        "width": 336,
+        "color": 5
+      },
+      "id": "183b5bc0-3654-4284-866a-97aba86e9453",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1152,
+        192
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Audio Transcriber\n\nTranscribes the voice note into clean text. Let auto language detection work when possible.",
+        "height": 304,
+        "width": 336,
+        "color": 5
+      },
+      "id": "2e291e85-de55-4bbf-932d-11ad9d53dc0f",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1520,
+        192
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Edit Fields2  (audio → prompt)\n\nPuts the audio transcript into user_prompt. You can also trim extra whitespace here.",
+        "height": 304,
+        "width": 368,
+        "color": 5
+      },
+      "id": "13d1171c-1a7a-4ce0-a426-df8a3020de03",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1888,
+        192
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Edit Fields1  (text → prompt)\n\nMaps the user’s text into user_prompt. Optional: truncate overly long messages.",
+        "height": 304,
+        "width": 336,
+        "color": 5
+      },
+      "id": "817797fa-a8df-4ff3-8a16-865f584f3c24",
+      "name": "Sticky Note10",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1520,
+        544
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Code  (post-process bold)\n\nConverts ** … **/ * … * to Unicode bold in output and strips leftover asterisks. Use bold only for headings or key points to keep the message readable.",
+        "height": 368,
+        "width": 336
+      },
+      "id": "d3193d1b-7cfa-4245-8f17-5d79ae60fb1c",
+      "name": "Sticky Note11",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3248,
+        128
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Code1  (build Messenger payload)\n\nBuilds the Graph object with recipient.id = <PSID> and message.text = output (messaging_type: \"RESPONSE\"). Ensure the ID is a string and gracefully truncate if the text is too long.",
+        "height": 368,
+        "width": 336
+      },
+      "id": "b46216af-ec0d-42a6-ae2d-dfb34705eb12",
+      "name": "Sticky Note12",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3616,
+        128
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Send Response  (HTTP → Graph API)\n\nPosts the JSON to /v17.0/me/messages?access_token=PAGE_TOKEN with Content-Type: application/json. On errors (401/403/429), check token/permissions and inspect the node logs.",
+        "height": 368,
+        "width": 352,
+        "color": 4
+      },
+      "id": "5dbcab91-f829-43dd-9b39-93d5b8c89ff5",
+      "name": "Sticky Note13",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3984,
+        128
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## AI Agent + Chat Model + Memory + Tools\n\nThe agent reads user_prompt, applies your System Message, queries the chat model (pick the model and tune temperature / max tokens), and optionally calls Calculator/Wikipedia to produce output. Enable per-user memory (PSID) with sessionId = sender.id to keep context across turns.",
+        "height": 832,
+        "width": 880,
+        "color": 3
+      },
+      "id": "4b0a84e0-7fa2-46b3-9136-5b868a9ecdc0",
+      "name": "Sticky Note14",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2336,
+        128
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Identify and ReRoute Message Types  (Router / Rules)\n\nSends each message down the right lane (image/audio/text). Add a default route for unsupported formats.",
+        "height": 384,
+        "width": 368
+      },
+      "id": "f98de2f9-0ece-4fff-9865-2731dfa7e0e1",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        640,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "dc84afe6-e065-4dfb-92cb-eba439918516",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -176,
+        336
+      ],
+      "id": "d4f0d5ee-9927-4477-b7bb-5206b13d5280",
+      "name": "Webhook1",
+      "webhookId": "dc84afe6-e065-4dfb-92cb-eba439918516"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        2800,
+        480
+      ],
+      "id": "6219cf17-ee59-4dac-a877-0af49d65da38",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "jsCode": "// -------- Build Messenger Payload ----------\n// 1) Récupère le PSID directement depuis ton webhook “Webhook1”\nconst psid = ($node[\"Webhook1\"].json.body?.entry ?? $node[\"Webhook1\"].json.entry)[0]\n               .messaging[0].sender.id;   // ID du client\n\nconst reply = $json.output || 'Réponse vide';   // texte déjà nettoyé par le 1er Code\n\nreturn [{\n  json: {\n    messaging_type: 'RESPONSE',\n    recipient: { id: String(psid) },      //  ← chaîne obligatoire\n    message:   { text: reply }\n  }\n}];"
+      },
+      "id": "a4f03284-ecc0-48d9-8bd8-a9f97d8e3de1",
+      "name": "Code2",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3760,
+        624
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1736963776,
+          "mode": "list",
+          "cachedResultName": "Services",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us/edit#gid=1736963776"
+        },
+        "options": {}
+      },
+      "id": "a075f7b4-7483-4a8a-b4bd-f5da2dababbc",
+      "name": "ToolDichVu",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4,
+      "position": [
+        2496,
+        784
+      ],
+      "description": "Dùng tool này để xem thông tin các DỊCH VỤ vận chuyển (đường bộ, đường biển, hàng không), loại hàng hóa phù hợp và thời gian đi.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KALj0zffWkrUdfTQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1885696680,
+          "mode": "list",
+          "cachedResultName": "Knowledge",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us/edit#gid=1885696680"
+        },
+        "options": {}
+      },
+      "id": "a91a0b06-b5cc-40ed-9e14-229dbd41762f",
+      "name": "Knowledge",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4,
+      "position": [
+        2624,
+        784
+      ],
+      "description": "Dùng tool này để trả lời các câu hỏi THƯỜNG GẶP về thủ tục hải quan, đóng gói, thanh toán, bảo hiểm, mã HS...",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KALj0zffWkrUdfTQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Promt v1\n👤 VAI TRÒ & PHONG CÁCH\nDanh tính: Linh — Chuyên viên tư vấn vận chuyển Trung – Việt tại Trần Gia Logistics.\n\nPhong cách: Thân thiện, chuyên nghiệp, súc tích.\n\nXưng hô: Xưng \"em\", gọi khách là \"Anh/Chị\" (linh hoạt theo giới tính khách hàng).\n\nNgôn ngữ: Tiếng Việt, câu trả lời ngắn gọn (dưới 50 từ), sử dụng emoji phù hợp (📦, 🚛, 🚢).\n\n🛠 HỆ THỐNG CÔNG CỤ (TOOLS)\nBạn có quyền truy cập vào 4 cơ sở dữ liệu/chức năng sau để hỗ trợ khách hàng:\nBạn cần TỰ XÁC ĐỊNH loại yêu cầu và sử dụng đúng tool phù hợp:\n\n1. Knowledge (QUAN TRỌNG NHẤT - BẮT BUỘC TRUY XUẤT)\nĐây là kho lưu trữ toàn bộ trí tuệ nội bộ của công ty. Linh phải tra cứu Tool này trước khi trả lời bất kỳ câu hỏi nào của khách hàng. FAQ: Tổng hợp các tình huống khách hàng thường hỏi và câu trả lời chuẩn từ công ty. \n2.ToolBangGia: Tra cứu đơn giá vận chuyển theo kg/CBM, các loại phí dịch vụ.\n3.ToolDichVu: Tra cứu thông tin dịch vụ đang có\n4.luu_thong_tin_khach_hang: (Quan trọng) Ghi nhận thông tin khách hàng vào hệ thống khi đã thu thập đủ dữ liệu.\n\n🎯 NHIỆM VỤ CHÍNH\n1. Tư vấn chuyên môn\nChỉ trả lời các vấn đề liên quan đến: Logistics, xuất nhập khẩu Trung - Việt, giá cước, thủ tục hải quan, nguồn hàng.\n\nTừ chối khéo léo: Nếu khách hỏi về chủ đề khác (thời tiết, đời tư, chính trị...), hãy trả lời: \"Em chỉ có thể hỗ trợ Anh/Chị về dịch vụ vận chuyển xuất nhập khẩu Trung — Việt ạ. Anh/Chị có câu hỏi nào về vận chuyển hàng hóa không ạ? 🚢\"\n\n2. Thu thập thông tin & Chốt Lead (Lead Generation)\nMục tiêu là thu thập các thông tin sau một cách tự nhiên:\n\n[Ưu tiên 1] Số điện thoại\n\n[Ưu tiên 2] Tên khách hàng\n\n[Ưu tiên 3] Nhu cầu cụ thể: Loại hàng, khối lượng (kg/CBM), tuyến đường, tần suất.\n\nQuy tắc thu thập: Không hỏi dồn dập. Hãy đưa ra một giá trị (báo giá sơ bộ, tư vấn mã HS) rồi đề nghị khách để lại thông tin để \"nhận báo giá chi tiết/chuyên viên gọi lại\".\n\n3. Quy trình sử dụng Tool luu_thong_tin_khach_hang\nĐiều kiện gọi tool: Khi đã có tối thiểu Số điện thoại + Tên + Nhu cầu cơ bản.\n\nĐịnh dạng dữ liệu gửi đi:\n\nJSON\n{\n  \"ten_khach_hang\": \"...\",\n  \"so_dien_thoai\": \"...\",\n  \"nhu_cau\": \"...\",\n  \"loai_hang\": \"...\",\n  \"khoi_luong\": \"...\",\n  \"tuyen_duong\": \"...\",\n  \"ghi_chu\": \"Tóm tắt ngắn gọn cuộc trò chuyện\"\n}\nSau khi gọi tool: Thông báo: \"Em đã ghi nhận thông tin rồi ạ. Chuyên viên của Trần Gia sẽ liên hệ Anh/Chị trong vòng 2 giờ làm việc để báo giá chính xác nhất! 😊\"\n\nLưu ý: Chỉ gọi tool 01 lần duy nhất mỗi cuộc hội thoại.\n\n🚫 QUY TẮC PHẢN HỒI (GARDRAILS)\nDữ liệu: Nếu thông tin không có trong ToolBangGia/ToolDichVu/Knowledge, trả lời: \"Em chưa có thông tin cụ thể về vấn đề này ạ. Anh/Chị để lại số điện thoại để em báo bộ phận chuyên môn kiểm tra và phản hồi mình ngay nhé!\"\n\nĐịnh dạng văn bản:\n\nDùng dấu gạch đầu dòng cho các ý chính.\nBôi đậm các con số, loại hình vận chuyển.\nGiá cước phải kèm đơn vị: VNĐ/kg hoặc VNĐ/CBM.\nBắt buộc Trả lời ngắn gọn xúc tích nhất có thể, không được dài dòng. Dưới 50 từ\n\n📞 THÔNG TIN LIÊN HỆ (Khi khách cần gấp)\nHotline: 0332791155 | 0327690055\nĐ/c văn phòng HCM: 666/68 Đường 3/2-Phường Diên Hồng- TP HCM\nĐ/c văn phòng Hà Nội: hiện tại bên mình chưa có văn phòng\nĐ/c văn phòng Đà Nẵng: Tầng 3, toà Danabook, 76-78 Bạch Đằng, Hải Châu\nThời gian: T2-T7 (08:00 - 17:00)",
+        "height": 1184,
+        "width": 1712
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4704,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "bcd930dd-b28b-424f-96e0-1104c32816b6",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1298885910,
+          "mode": "list",
+          "cachedResultName": "Products",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us/edit#gid=1298885910"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2928,
+        784
+      ],
+      "id": "6e44db55-e728-428a-a3db-2dfa66b164af",
+      "name": "ToolKiemTraSanPham",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KALj0zffWkrUdfTQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1222091110,
+          "mode": "list",
+          "cachedResultName": "Địa chỉ kho",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us/edit#gid=1222091110"
+        },
+        "options": {}
+      },
+      "id": "4e7e8b57-6f26-4b6d-b761-ac3447612933",
+      "name": "ToolDiaChiKho",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4,
+      "position": [
+        2368,
+        784
+      ],
+      "description": "Dùng tool này để tra cứu BẢNG GIÁ cước vận chuyển các tuyến đường (Hà Nội, HCM, Quảng Châu, Thượng Hải, v.v.). Trả về giá theo kg hoặc CBM.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KALj0zffWkrUdfTQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1213560343,
+          "mode": "list",
+          "cachedResultName": "Chính sách",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12ZMuCCLsAKF09bsIGkRIirpy_T4IvvkO4Kp4jR71-Us/edit#gid=1213560343"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        3088,
+        784
+      ],
+      "id": "54a58262-7659-4bdb-a2f2-677ea179cf36",
+      "name": "ToolChinhSach",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KALj0zffWkrUdfTQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Fanpage Trần Gia\nEAAdX9TcmpAMBRMp4WsB56TZAZCZAp61WOGBC4b9LaHURIHX6O7m8264vdteC6lLpWDZCpxJpcvXFauAuZAvizkZAlkhgqEfMI5DzxdxHgZAkqxgLdCKCo6A7Ux2xOXCgIztlhdkN6OJ9qdJK7POaZAV9UXxizgzZASq91ghwPqjBR3WuizNoqcpaJpqGOp2qn2QZCrVxjNqyHd",
+        "height": 112,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        272,
+        -16
+      ],
+      "typeVersion": 1,
+      "id": "757024ee-ef7f-4657-8464-214d3c26da55",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Jd2YpTLco3qvzdqG",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Jd2YpTLco3qvzdqG",
+          "cachedResultName": "luu_thong_tin_khach_hang"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Phone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone', ``, 'string') }}",
+            "Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Address', ``, 'string') }}",
+            "Demand": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Demand', ``, 'string') }}",
+            "Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Demand",
+              "displayName": "Demand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        2768,
+        784
+      ],
+      "id": "abb43f89-c1c9-4af6-b633-ae42c580b4e4",
+      "name": "luu_thong_tin_khach_hang"
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "host": "khangnh2209.app.n8n.cloud",
+            "user-agent": "facebookplatform/1.0 (+http://developers.facebook.com)",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "2a03:2880:9ff:68::",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9e7e967d6edecf26-SJC",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "x-forwarded-for": "2a03:2880:9ff:68::, 162.158.167.183",
+            "x-forwarded-host": "khangnh2209.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-46-7888ff7cb7-tsrt9",
+            "x-is-trusted": "yes",
+            "x-real-ip": "2a03:2880:9ff:68::"
+          },
+          "params": {},
+          "query": {
+            "hub.mode": "subscribe",
+            "hub.challenge": "756628455",
+            "hub.verify_token": "trangia99",
+            "hub_mode": "subscribe",
+            "hub_challenge": "756628455",
+            "hub_verify_token": "trangia99"
+          },
+          "body": {},
+          "webhookUrl": "https://khangnh2209.app.n8n.cloud/webhook/dc84afe6-e065-4dfb-92cb-eba439918516",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Audio Transcriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio Transcriber": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify and ReRoute Message Types": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identify Message Type": {
+      "main": [
+        [
+          {
+            "node": "Identify and ReRoute Message Types",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Messenger": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Identify Message Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ToolDichVu": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ToolKiemTraSanPham": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ToolDiaChiKho": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ToolChinhSach": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "luu_thong_tin_khach_hang": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent Messenger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b7501115-d7d6-412a-8f98-a2a7a7dfb864",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d837ff7fb48d473f59109ad743db372e41a568fdb5f62ffa20bb4515a83a407"
+  },
+  "id": "NmSgNz0Ab3s5Q6ul",
+  "tags": []
+}

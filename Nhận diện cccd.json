@@ -1,0 +1,172 @@
+{
+  "name": "Nhận diện cccd",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3c7eff4b-a909-4310-b1e7-0bb6fe85a01d",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -240,
+        -112
+      ],
+      "id": "dd7f5dd4-4b70-45bf-8934-f72001b8f9d9",
+      "name": "Webhook",
+      "webhookId": "3c7eff4b-a909-4310-b1e7-0bb6fe85a01d"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "bạn đọc thông tin trong ảnh này và chỉ trả về thông tin căn cước dạng json, những trường thông tin nào không có thì để trống\n{\n\"hoten\":\"Nguyễn Văn A\",\n\"socancuoc\":\"086200001234\",\n\"ngaysinh\":\"22/09/2000\",\n\"gioitinh\":\"Nam\",\n\"quoctich\": \"Việt Nam\",\n\"noicutru\":\"Số nhà 123a, tổ 11\",\n\"ngaycap\":\"26/08/2025\",\n\"ngayhethan\":\"01/01/2040\",\n\"noicap\":\"Bộ Công An\",\n}",
+        "imageUrls": "={{ $json.body.img_url }}",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        -112
+      ],
+      "id": "f3150124-a05d-458f-80aa-c09c55ff6529",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "zWLcEam3qBXM3dqr",
+          "name": "NhaTroTranGia"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$node[\"Code in JavaScript\"].json}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        -112
+      ],
+      "id": "aa19165c-9ba4-40c0-80a6-e83282331a1e",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output[0].content[0].text;\n\nconst cleaned = raw\n  .replace(/```json/g, '')\n  .replace(/```/g, '')\n  .trim();\n\nreturn [{ json: JSON.parse(cleaned) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        -112
+      ],
+      "id": "46da74c8-e433-4305-8680-b00519a403cb",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "workflow.xnktrangia.com",
+            "x-real-ip": "118.71.103.142",
+            "x-forwarded-for": "118.71.103.142",
+            "x-forwarded-proto": "https",
+            "connection": "upgrade",
+            "content-length": "111",
+            "content-type": "application/json",
+            "user-agent": "PostmanRuntime/7.53.0",
+            "accept": "*/*",
+            "postman-token": "e80d582c-b95d-4d50-bd2a-a94fce454a40",
+            "accept-encoding": "gzip, deflate, br"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "type": "mattruoc",
+            "img_url": "https://res.cloudinary.com/doiydv0mp/image/upload/v1776998855/ewwavj2l93xd5vxwq9gu.jpg"
+          },
+          "webhookUrl": "https://workflow.xnktrangia.com/webhook/483c33f4-f18d-4ba8-a85d-d725eb4f7563",
+          "executionMode": "production"
+        }
+      }
+    ],
+    "Code in JavaScript": [
+      {
+        "json": {
+          "hoten": "Nguyễn Hoàng Khang",
+          "socancuoc": "086200006193",
+          "ngaysinh": "22/09/2000",
+          "gioitinh": "Nam",
+          "quoctich": "Việt Nam",
+          "noicutru": "",
+          "ngaycap": "",
+          "ngayhethan": "",
+          "noicap": ""
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "45e02140-bd73-4b78-8405-fe2473fbe6ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d837ff7fb48d473f59109ad743db372e41a568fdb5f62ffa20bb4515a83a407"
+  },
+  "id": "kP17iaSaJ3WvfrRK",
+  "tags": []
+}

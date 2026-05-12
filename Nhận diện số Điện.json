@@ -1,0 +1,155 @@
+{
+  "name": "Nhận diện số Điện",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "483c33f4-f18d-4ba8-a85d-d725eb4f7563",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -240,
+        0
+      ],
+      "id": "0b6cc2fa-12cc-40e6-a9c2-09a06f9ab9bb",
+      "name": "Webhook",
+      "webhookId": "483c33f4-f18d-4ba8-a85d-d725eb4f7563"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "trả về chỉ số điện dạng json \n{\n\"sodien\":123\n}",
+        "imageUrls": "={{ $json.body.img_url }}",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        0
+      ],
+      "id": "56f69931-d3e6-47a2-875d-243e3be06d79",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "zWLcEam3qBXM3dqr",
+          "name": "NhaTroTranGia"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"sodien\": {{ $json.sodien }}\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        512,
+        0
+      ],
+      "id": "6e06e4dc-3b09-46a1-aa06-045a25ee5948",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output[0].content[0].text;\n\nconst cleaned = raw\n  .replace(/```json/g, '')\n  .replace(/```/g, '')\n  .trim();\n\nreturn [{ json: JSON.parse(cleaned) }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        0
+      ],
+      "id": "0f427a29-eb28-4ff0-97cb-1dfbd1f87d60",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "workflow.xnktrangia.com",
+            "x-real-ip": "118.71.103.142",
+            "x-forwarded-for": "118.71.103.142",
+            "x-forwarded-proto": "https",
+            "connection": "upgrade",
+            "content-length": "111",
+            "content-type": "application/json",
+            "user-agent": "PostmanRuntime/7.53.0",
+            "accept": "*/*",
+            "postman-token": "e80d582c-b95d-4d50-bd2a-a94fce454a40",
+            "accept-encoding": "gzip, deflate, br"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "img_url": "https://res.cloudinary.com/doiydv0mp/image/upload/v1776998855/ewwavj2l93xd5vxwq9gu.jpg"
+          },
+          "webhookUrl": "https://workflow.xnktrangia.com/webhook/483c33f4-f18d-4ba8-a85d-d725eb4f7563",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "31284340-c051-42b0-9d89-27679ca46714",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d837ff7fb48d473f59109ad743db372e41a568fdb5f62ffa20bb4515a83a407"
+  },
+  "id": "bWaY1Fag6Lu89x3z",
+  "tags": []
+}

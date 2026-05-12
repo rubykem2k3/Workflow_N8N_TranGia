@@ -1,0 +1,566 @@
+{
+  "name": "Gửi hóa đơn tiền phòng",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "95c246f2-3d5f-4a37-9335-4c80af5e2b41",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1AS20RebAS65kQBhHNzaWbT9jJbaYzPw_NS4vUr5MtAk",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Danh sách cư dân",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AS20RebAS65kQBhHNzaWbT9jJbaYzPw_NS4vUr5MtAk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        0
+      ],
+      "id": "eedb5045-ea05-4aba-94c1-5bca34474f92",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KALj0zffWkrUdfTQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        512,
+        0
+      ],
+      "id": "98b23d90-2221-4ba7-8cb7-0a0cfe61b300",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c8a8cfe-6923-46f4-b2d1-fffa6fca99fb",
+              "name": "room",
+              "value": "={{ $json[\"Phòng\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "bfb54bcf-9958-4071-9f6e-1d1f0cb4740d",
+              "name": "house",
+              "value": "={{ $json[\"Nhà\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "7beed8c4-582e-451e-bd73-532c2dac329d",
+              "name": "phone",
+              "value": "={{ $json[\"SĐT\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "f1270827-8244-41d3-bbd0-a21c56365fea",
+              "name": "zaloname",
+              "value": "={{ $json[\"Tên Zalo\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "e6b200f4-56a6-44fa-9886-bf38741e177b",
+              "name": "zaloid",
+              "value": "={{ $json[\"ID Zalo\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        16
+      ],
+      "id": "d7547d99-9f51-400a-b288-d0cc898d1225",
+      "name": "Du lieu khach"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1AS20RebAS65kQBhHNzaWbT9jJbaYzPw_NS4vUr5MtAk",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 942407577,
+          "mode": "list",
+          "cachedResultName": "Logs gửi bill tiền phòng",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1AS20RebAS65kQBhHNzaWbT9jJbaYzPw_NS4vUr5MtAk/edit#gid=942407577"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nhà": "={{ $('Du lieu khach').item.json.house }}",
+            "Phòng": "={{ $('Du lieu khach').item.json.room }}",
+            "SĐT": "={{ $('Du lieu khach').item.json.phone }}",
+            "Id Zalo": "={{ $('Du lieu khach').item.json.zaloid }}",
+            "Nội dung gửi": "={{ $('invoices').item.json.data.notification_text }}",
+            "Ngày gửi": "={{ $now.setZone('Asia/Ho_Chi_Minh').toFormat('dd/MM/yyyy HH:mm:ss') }}",
+            "Trạng thái gửi": "={{ $json.success }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nhà",
+              "displayName": "Nhà",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phòng",
+              "displayName": "Phòng",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SĐT",
+              "displayName": "SĐT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Id Zalo",
+              "displayName": "Id Zalo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ngày gửi",
+              "displayName": "Ngày gửi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nội dung gửi",
+              "displayName": "Nội dung gửi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Trạng thái gửi",
+              "displayName": "Trạng thái gửi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        16
+      ],
+      "id": "cb1a6ee5-4eaa-4d02-9e2b-ce76ef73a604",
+      "name": "Append row in sheet",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KALj0zffWkrUdfTQ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        16
+      ],
+      "id": "d5bdca56-19bb-45a0-a0a2-0a9adf4aa2f9",
+      "name": "Wait",
+      "webhookId": "0e93260c-e7ec-472f-bc55-7ed05ffc326a"
+    },
+    {
+      "parameters": {
+        "url": "https://quanlynhatro-nine.vercel.app/api/external/invoices/by-phone",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sdt",
+              "value": "=0961881846"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "n8n_2977db18777159e8161384729cfd1cbb"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        240,
+        -352
+      ],
+      "id": "b6dad1d5-2db1-488f-ab41-76fc349bee34",
+      "name": "Thông tin hóa đơn tiền phòng",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://quanlynhatro-nine.vercel.app/api/external/house-collection/by-phone",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sdt",
+              "value": "=0899963257"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "n8n_2977db18777159e8161384729cfd1cbb"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1056,
+        -400
+      ],
+      "id": "cd394505-fad4-4736-bcd6-9915c6ff26b7",
+      "name": "Thông tin hóa đơn tiền nhà",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zlapi.xnktrangia.com/messages/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "x-12TranGia889VuKLI"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $('Du lieu khach').item.json.zaloid }}"
+            },
+            {
+              "name": "type",
+              "value": "user"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.data.notification_text }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1328,
+        16
+      ],
+      "id": "6f1c0340-1093-4393-8443-f84580064b84",
+      "name": "Gửi tin nhắn zalo",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://quanlynhatro-nine.vercel.app/api/external/invoices/by-phone",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sdt",
+              "value": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "n8n_2977db18777159e8161384729cfd1cbb"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1104,
+        16
+      ],
+      "id": "5ae2a468-b2ae-4e47-adff-b3b14f6c7535",
+      "name": "invoices",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zlapi.xnktrangia.com/messages/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "x-12TranGia889VuKLI"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "="
+            },
+            {
+              "name": "type",
+              "value": "user"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.data.notification_text }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        -352
+      ],
+      "id": "c4200a8c-e738-4142-b9bd-9179990f9cf4",
+      "name": "Gửi tin nhắn zalo1",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Du lieu khach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Du lieu khach": {
+      "main": [
+        [
+          {
+            "node": "invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "invoices": {
+      "main": [
+        [
+          {
+            "node": "Gửi tin nhắn zalo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gửi tin nhắn zalo": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thông tin hóa đơn tiền phòng": {
+      "main": [
+        [
+          {
+            "node": "Gửi tin nhắn zalo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3185f16a-a905-48e0-9ca9-da2424f4b92f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d837ff7fb48d473f59109ad743db372e41a568fdb5f62ffa20bb4515a83a407"
+  },
+  "id": "3QD54LM213mQP13n",
+  "tags": []
+}
